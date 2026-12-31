@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}{{ event.title }}{% endblock %}
+
+{% block content %}
+<a class="back" href="/">All events</a>
+
+{% if event.status == "cancelled" %}
+<p class="notice">This event is cancelled.</p>
+{% endif %}
+
+<section class="event-head">
+  <div>
+    <h1>{{ event.title }}</h1>
+    {% if event.description %}<p class="about">{{ event.description }}</p>{% endif %}
+    <dl>
+      <dt>When</dt><dd>{{ event.starts_at | event_date(event.timezone) }}</dd>
+      <dt>Where</dt><dd>{{ event.venue }}</dd>
+      {% if event.parking_info %}<dt>Parking</dt><dd>{{ event.parking_info }}</dd>{% endif %}
+    </dl>
+  </div>
+  {% if photos %}<img src="{{ photos[0].file_path }}" alt="{{ photos[0].alt_text }}">{% endif %}
+</section>
+
+<h2>Blocks and prices</h2>
+{% if rows %}
+<div class="hall">
+  <div class="stage">Stage</div>
+  {% for row in rows %}
+  <div class="hall-row">
+    {% for block in row %}
+    {% set can_book = is_open and block.free_places > 0 %}
+    <{{ "a href=/view/%d/block/%d" | format(event.id, block.id) if can_book else "div" }} class="block {{ 'full' if block.free_places <= 0 }}">
+      <span class="tag {{ block.category | lower | replace(' ', '-') }}">{{ block.category }}</span>
+      <strong>{{ block.name }}</strong>
+      <span class="price">{{ block.price_paise | rupees }}</span>
+      <span>{{ "Sold out" if block.free_places <= 0 else block.free_places ~ " of " ~ block.total_places ~ " free" }}</span>
+      <span class="muted">{{ "Seats" if block.type == "seated" else "Standing" }}</span>
+      {% if can_book %}<span class="go">{{ "Choose seats" if block.type == "seated" else "Choose tickets" }}</span>{% endif %}
+    </{{ "a" if can_book else "div" }}>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="empty">Tickets for this event are not ready yet.</p>
+{% endif %}
+
+{% if charts %}
+<h2>Seating chart</h2>
+{% for chart in charts %}<img class="picture" src="{{ chart.file_path }}" alt="{{ chart.alt_text }}">{% endfor %}
+{% endif %}
+
+{% if photos | length > 1 %}
+<h2>Photos</h2>
+<div class="photos">
+  {% for photo in photos[1:] %}<img src="{{ photo.file_path }}" alt="{{ photo.alt_text }}">{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

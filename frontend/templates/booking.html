@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Booking for {{ booking.event_title }}{% endblock %}
+
+{% block content %}
+<a class="back" href="/my-bookings">My bookings</a>
+{% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
+
+<h1>{{ booking.event_title }}</h1>
+<p>{% include "status.html" %}</p>
+
+<div class="two">
+  <dl>
+    <dt>When</dt><dd>{{ booking.starts_at | event_date(booking.timezone) }}</dd>
+    <dt>Block</dt><dd>{{ booking.category }}, {{ booking.block }}</dd>
+    <dt>Tickets</dt>
+    <dd>{% for person in booking.attendees %}{{ person.name }}{% if person.seat %}, seat {{ person.seat }}{% endif %}<br>{% endfor %}</dd>
+    <dt>Email</dt><dd>{{ booking.attendee_email }}</dd>
+    <dt>Booking number</dt><dd>{{ booking.id }}</dd>
+  </dl>
+
+  <aside class="summary">
+    <p>Total</p>
+    <p class="big">{{ booking.total_paise | rupees }}</p>
+    {% if booking.status == "held" %}
+    <p>Please pay before <strong>{{ booking.hold_expires_at | event_date(booking.timezone, "%-I:%M %p") }}</strong>.</p>
+    <form action="/my-bookings/{{ booking.id }}/pay" method="post">
+      <button class="button">Pay {{ booking.total_paise | rupees }}</button>
+    </form>
+    <p class="muted">This is a test payment. No real money is used.</p>
+    {% elif booking.status == "confirmed" %}
+    <p>Your tickets are booked.</p>
+    {% elif booking.payment_status == "refunded" %}
+    <p>Your payment was refunded.</p>
+    {% else %}
+    <p><a href="/">See all events</a></p>
+    {% endif %}
+
+    {% if booking.status in ["held", "confirmed"] %}
+    <details>
+      <summary>Cancel booking</summary>
+      <p>Your seats become free for other people.{% if booking.status == "confirmed" %} You can cancel until 24 hours before the event.{% endif %}</p>
+      <form action="/my-bookings/{{ booking.id }}/cancel" method="post">
+        <button class="button danger">Yes, cancel it</button>
+      </form>
+    </details>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

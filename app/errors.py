@@ -5,3 +5,7 @@ class AppError(Exception):
         super().__init__(message)
         self.status_code = status_code
         self.message = message
+
+
+class LoginNeeded(Exception):
+    """A visitor opened a page that needs a login."""

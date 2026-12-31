@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Who is coming?{% endblock %}
+
+{% block content %}
+<a class="back" href="/view/{{ event.id }}/block/{{ block.id }}">Change tickets</a>
+{% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
+
+<h1>Who is coming?</h1>
+<form class="two" action="/view/{{ event.id }}/block/{{ block.id }}/book" method="post">
+  <div>
+    {% for number in range(quantity) %}
+    <label for="name-{{ number }}">{{ "Name for seat " ~ seats[number].row_label ~ seats[number].seat_number if seats else "Name for ticket " ~ (number + 1) }}</label>
+    <input id="name-{{ number }}" name="names" value="{{ names[number] if number < names | length }}" minlength="2" maxlength="100" required>
+    {% if seats %}<input type="hidden" name="seat_ids" value="{{ seats[number].id }}">{% endif %}
+    {% endfor %}
+    <label for="email">Contact email</label>
+    <input id="email" type="email" name="email" value="{{ email }}" maxlength="255" required>
+    {% if not seats %}<input type="hidden" name="quantity" value="{{ quantity }}">{% endif %}
+    <input type="hidden" name="request_key" value="{{ request_key }}">
+  </div>
+  <aside class="summary">
+    <h2>{{ event.title }}</h2>
+    <p>{{ event.starts_at | event_date(event.timezone) }}</p>
+    <p>{{ event.venue }}</p>
+    <p>{{ block.category }}, {{ block.name }}{% if seats %}: {% for seat in seats %}{{ seat.row_label }}{{ seat.seat_number }}{{ ", " if not loop.last }}{% endfor %}{% endif %}</p>
+    <p>{{ quantity }} × {{ block.price_paise | rupees }}</p>
+    <p class="big">{{ total | rupees }}</p>
+    <button class="button">Hold my tickets</button>
+    <p class="muted">We keep them for 10 minutes. You pay on the next page.</p>
+  </aside>
+</form>
+{% endblock %}

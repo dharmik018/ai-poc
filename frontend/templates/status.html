@@ -1,0 +1,2 @@
+{% set words = {"held": "Waiting for payment", "confirmed": "Paid", "expired": "Time is over", "cancelled": "Cancelled"} %}
+<span class="status {{ booking.status }}">{{ words[booking.status] }}</span>

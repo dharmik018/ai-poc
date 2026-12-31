@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}{{ block.name }}, {{ event.title }}{% endblock %}
+
+{% block content %}
+<a class="back" href="/view/{{ event.id }}">Back to the event</a>
+{% if error %}<p class="notice" role="alert">{{ error }}</p>{% endif %}
+
+<h1>{{ block.name }}</h1>
+<p>{{ event.title }}, {{ event.starts_at | event_date(event.timezone) }}</p>
+<p><span class="tag {{ block.category | lower | replace(' ', '-') }}">{{ block.category }}</span></p>
+<p class="big">{{ block.price_paise | rupees }} <span class="muted">for each ticket</span></p>
+
+{% if block.free_places <= 0 %}
+<p class="empty">This block is sold out.</p>
+{% else %}
+<form action="/view/{{ event.id }}/block/{{ block.id }}/names" method="get">
+  {% if seat_rows %}
+  <h2>Choose up to {{ most }} seats</h2>
+  <div class="hall seats">
+    <div class="stage">Stage</div>
+    {% for row, seats in seat_rows %}
+    <div class="seat-row">
+      <span class="row-name">{{ row }}</span>
+      {% for seat in seats %}
+      <label class="seat">
+        <input type="checkbox" name="seat_ids" value="{{ seat.id }}" aria-label="Seat {{ row }}{{ seat.seat_number }}" {{ "disabled" if not seat.is_free }}>
+        <span>{{ seat.seat_number }}</span>
+      </label>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+  <p class="legend"><i></i> Free <i class="chosen"></i> Your choice <i class="taken"></i> Taken</p>
+  {% else %}
+  <h2>How many tickets?</h2>
+  <p>This is a standing block, so there are no seat numbers.</p>
+  <p><label for="quantity">Tickets (1 to {{ most }})</label>
+  <input id="quantity" type="number" name="quantity" value="1" min="1" max="{{ most }}" required></p>
+  {% endif %}
+  <button class="button">{{ "Continue" if user else "Log in and continue" }}</button>
+</form>
+{% endif %}
+{% endblock %}

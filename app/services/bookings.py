@@ -44,6 +44,7 @@ def show_booking(db: Session, booking: Booking) -> BookingOut:
         id=booking.id,
         event_title=event.title,
         starts_at=event.starts_at,
+        timezone=event.timezone,
         category=category.name,
         block=block.name,
         seats=[person.seat for person in attendees if person.seat],

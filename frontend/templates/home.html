@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Upcoming events</h1>
+
+{% for event, lowest_price, photo in cards %}
+<a class="ticket" href="/view/{{ event.id }}">
+  <div class="stub">
+    <span class="day">{{ event.starts_at | event_date(event.timezone, "%d") }}</span>
+    <span>{{ event.starts_at | event_date(event.timezone, "%b %Y") }}</span>
+  </div>
+  <div class="ticket-text">
+    <h2>{{ event.title }}</h2>
+    <p>{{ event.starts_at | event_date(event.timezone, "%A, %-I:%M %p") }}</p>
+    <p>{{ event.venue }}</p>
+    <p class="price">
+      {% if lowest_price is not none %}From {{ lowest_price | rupees }}{% else %}Tickets coming soon{% endif %}
+    </p>
+  </div>
+  {% if photo %}<img src="{{ photo }}" alt="">{% endif %}
+</a>
+{% else %}
+<p class="empty">No upcoming events right now. Please check again later.</p>
+{% endfor %}
+{% endblock %}

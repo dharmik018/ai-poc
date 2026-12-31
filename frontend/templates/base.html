@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Event Booking{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="/">Event Booking</a>
+      <nav>
+        {% if user or request.session.get("user_id") %}
+          {% if user %}<a href="/my-bookings">My bookings</a><span class="who">{{ user.name }}</span>{% endif %}
+          <form action="/logout" method="post"><button class="link">Log out</button></form>
+        {% else %}
+          <a class="button small" href="/login">Log in</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="wrap">Demo project. No real money is used.</footer>
+</body>
+</html>

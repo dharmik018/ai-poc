@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}My bookings{% endblock %}
+
+{% block content %}
+<h1>My bookings</h1>
+{% for booking in bookings %}
+<a class="ticket" href="/my-bookings/{{ booking.id }}">
+  <div class="stub">
+    <span class="day">{{ booking.starts_at | event_date(booking.timezone, "%d") }}</span>
+    <span>{{ booking.starts_at | event_date(booking.timezone, "%b %Y") }}</span>
+  </div>
+  <div class="ticket-text">
+    <h2>{{ booking.event_title }}</h2>
+    <p>{{ booking.category }}, {{ booking.block }}{% if booking.seats %}: {{ booking.seats | join(", ") }}{% endif %}</p>
+    <p>{{ booking.quantity }} {{ "ticket" if booking.quantity == 1 else "tickets" }}, {{ booking.total_paise | rupees }}</p>
+    <p>{% include "status.html" %}</p>
+  </div>
+</a>
+{% else %}
+<p class="empty">You have no bookings yet. <a href="/">See all events</a></p>
+{% endfor %}
+{% endblock %}

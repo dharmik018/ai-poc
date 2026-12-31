@@ -181,6 +181,7 @@ class BookingOut(BaseModel):
     id: Annotated[UUID, Field(description="Booking number")]
     event_title: Annotated[str, Field(description="Name of the event")]
     starts_at: Annotated[datetime, Field(description="Start date and time of the event")]
+    timezone: Annotated[str, Field(description="Timezone name of the venue")]
     category: Annotated[str, Field(description="Price group, such as Gold")]
     block: Annotated[str, Field(description="Name of the block")]
     seats: Annotated[list[str], Field(description="Seats, such as A1. Empty for a standing block")]
