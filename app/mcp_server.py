@@ -174,7 +174,6 @@ def create_app():
         stateless_http=True,
         host_origin_protection=True,
         allowed_hosts=["127.0.0.1", "localhost", urlparse(settings.mcp_url).hostname],
-        allowed_origins=["https://claude.ai", "https://claude.com"],
         middleware=[
             *login.get_middleware(),
             Middleware(
